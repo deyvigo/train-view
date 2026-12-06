@@ -312,21 +312,6 @@ body,
   height: 0;
   vertical-align: 3px;
 }
-.aviso {
-  position: absolute;
-  left: 16px;
-  bottom: 96px;
-  max-width: 320px;
-  margin: 0;
-  z-index: 2;
-  color: var(--mut);
-  font-size: 12px;
-  border-left: 2px solid var(--leve);
-  padding-left: 8px;
-  text-shadow:
-    0 0 6px var(--bg),
-    0 0 6px var(--bg);
-}
 .ficha {
   position: absolute;
   top: 150px;
@@ -378,9 +363,6 @@ body,
   }
   .leyenda {
     display: none;
-  }
-  .aviso {
-    bottom: 100px;
   }
   .estado b {
     font-size: 26px;

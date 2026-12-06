@@ -36,7 +36,7 @@ export default function Cabecera({
   return (
     <div className="cabecera">
       <div className="fila1">
-        <h1 className="marca">Rieles de Lima</h1>
+        <h1 className="marca">Rieles de Lima (dev)</h1>
         <span className={"vivo" + (activo ? "" : " off")}>
           <i />
           <span>
