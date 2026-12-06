@@ -1,0 +1,395 @@
+:root {
+  --bg: #1d2733;
+  --bg2: #16202a;
+  --via: #9fb3c8;
+  --est: #cfd9e3;
+  --txt: #e8eef4;
+  --mut: #8b9bab;
+  --ok: #5ec392;
+  --leve: #f0b73f;
+  --grave: #ee6c4d;
+  --dist: #3a495b;
+  --dist-fill: #212d3a;
+  --callao-fill: #243342;
+  --lim: #7fa6d6;
+  --callao: #c79be0;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--txt);
+  font:
+    14px/1.3 system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+}
+.mapa {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.svg:active {
+  cursor: grabbing;
+}
+
+/* Capas del mapa */
+.dist {
+  fill: var(--dist-fill);
+  stroke: var(--dist);
+  stroke-width: 1;
+}
+.dist.callao {
+  fill: var(--callao-fill);
+}
+.dist:hover {
+  fill: #2a3a4c;
+}
+.lim-lima {
+  stroke: var(--lim);
+  stroke-width: 2.2;
+  pointer-events: none;
+}
+.lim-callao {
+  stroke: var(--callao);
+  stroke-width: 1.8;
+  stroke-dasharray: 6 4;
+  pointer-events: none;
+}
+.carga {
+  stroke: #5b6b7c;
+  stroke-width: 1.2;
+  pointer-events: none;
+}
+.via {
+  stroke: var(--via);
+  stroke-width: 4;
+  pointer-events: none;
+}
+.nombres-dist text {
+  fill: #5f7287;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.estacion {
+  fill: var(--est);
+  stroke: var(--bg2);
+  stroke-width: 1;
+  pointer-events: none;
+}
+.nombre-est {
+  fill: var(--est);
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  font-weight: 500;
+}
+.tren {
+  stroke: var(--bg);
+  cursor: pointer;
+}
+.tren.sel {
+  stroke: #fff;
+}
+.tren.ok,
+.eti.ok rect {
+  --c: var(--ok);
+}
+.tren.leve,
+.eti.leve rect {
+  --c: var(--leve);
+}
+.tren.grave,
+.eti.grave rect {
+  --c: var(--grave);
+}
+.tren {
+  fill: var(--c);
+}
+.eti {
+  cursor: pointer;
+}
+.eti rect {
+  fill: var(--bg2);
+  stroke: var(--c);
+}
+.eti text {
+  fill: var(--txt);
+  font-family: ui-monospace, Menlo, monospace;
+}
+
+/* Interfaz */
+.cabecera {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 16px 16px 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.cabecera > * {
+  pointer-events: auto;
+}
+.cabecera .fila1 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  width: fit-content;
+  text-shadow:
+    0 0 6px var(--bg),
+    0 0 6px var(--bg);
+}
+.marca {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.vivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mut);
+}
+.vivo i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+.vivo.off i {
+  background: var(--mut);
+}
+.chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  width: fit-content;
+}
+.chips.capas {
+  margin-top: 8px;
+}
+.chips button {
+  font: inherit;
+  font-weight: 600;
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 12px;
+  background: #e8eef4;
+  color: #16202a;
+  cursor: pointer;
+}
+.chips button b {
+  font-weight: 400;
+  margin-left: 6px;
+  opacity: 0.7;
+}
+.chips button.apagado {
+  background: var(--bg2);
+  color: var(--mut);
+  outline: 1.5px dashed #3b4a5a;
+}
+.chips.capas button {
+  font-size: 12.5px;
+  padding: 6px 10px;
+  font-weight: 500;
+}
+.zoom {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 2;
+}
+.zoom button {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  border: 1.5px solid #3b4a5a;
+  background: var(--bg2);
+  color: var(--txt);
+  font-size: 22px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.zoom button svg {
+  width: 18px;
+  height: 18px;
+}
+.estado {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 28px;
+  z-index: 2;
+  color: var(--mut);
+  font-size: 13px;
+  text-shadow:
+    0 0 6px var(--bg),
+    0 0 6px var(--bg);
+}
+.estado b {
+  display: block;
+  font:
+    700 34px/1 ui-monospace,
+    Menlo,
+    monospace;
+  color: var(--txt);
+  margin-bottom: 2px;
+}
+.estado .g b {
+  color: var(--grave);
+}
+.leyenda {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 2;
+  color: var(--mut);
+  font-size: 13px;
+  background: #1d2733cc;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+.leyenda s {
+  display: inline-block;
+  width: 26px;
+  height: 11px;
+  border: 2px solid;
+  border-radius: 3px;
+  margin-right: 10px;
+  vertical-align: -1px;
+}
+.leyenda s.ok {
+  border-color: var(--ok);
+}
+.leyenda s.leve {
+  border-color: var(--leve);
+}
+.leyenda s.grave {
+  border-color: var(--grave);
+}
+.leyenda s.l-lima {
+  border: 0;
+  border-top: 2.5px solid var(--lim);
+  height: 0;
+  vertical-align: 3px;
+}
+.leyenda s.l-callao {
+  border: 0;
+  border-top: 2.5px dashed var(--callao);
+  height: 0;
+  vertical-align: 3px;
+}
+.aviso {
+  position: absolute;
+  left: 16px;
+  bottom: 96px;
+  max-width: 320px;
+  margin: 0;
+  z-index: 2;
+  color: var(--mut);
+  font-size: 12px;
+  border-left: 2px solid var(--leve);
+  padding-left: 8px;
+  text-shadow:
+    0 0 6px var(--bg),
+    0 0 6px var(--bg);
+}
+.ficha {
+  position: absolute;
+  top: 150px;
+  right: 16px;
+  width: 260px;
+  z-index: 3;
+  background: var(--bg2);
+  border: 1.5px solid #3b4a5a;
+  border-radius: 8px;
+  padding: 14px;
+}
+.ficha h3 {
+  margin: 0 0 6px;
+  font:
+    700 20px ui-monospace,
+    Menlo,
+    monospace;
+}
+.ficha p {
+  margin: 4px 0;
+  color: var(--mut);
+}
+.ficha p b {
+  color: var(--txt);
+  font-weight: 600;
+}
+.ficha button {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  background: none;
+  border: 0;
+  color: var(--mut);
+  font-size: 20px;
+  cursor: pointer;
+}
+.ficha .ret.ok {
+  color: var(--ok);
+}
+.ficha .ret.leve {
+  color: var(--leve);
+}
+.ficha .ret.grave {
+  color: var(--grave);
+}
+@media (max-width: 640px) {
+  .marca {
+    font-size: 20px;
+  }
+  .leyenda {
+    display: none;
+  }
+  .aviso {
+    bottom: 100px;
+  }
+  .estado b {
+    font-size: 26px;
+  }
+  .ficha {
+    top: auto;
+    bottom: 150px;
+    left: 16px;
+    right: 16px;
+    width: auto;
+  }
+}

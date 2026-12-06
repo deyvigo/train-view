@@ -1,0 +1,5 @@
+dist
+node_modules
+.cache
+src/data
+package-lock.json
