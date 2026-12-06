@@ -3,6 +3,9 @@
 //   qa   -> QA          (puerto 8082), con aprobación manual
 //   prod -> PRODUCCIÓN  (puerto 8083), con aprobación manual
 // Cualquier otra rama solo ejecuta los controles de calidad y el build.
+//
+// Las aprobaciones (input) se hacen con "agent none" para esperar sin ocupar
+// un executor; solo se reserva uno mientras se construye o se despliega.
 
 def desplegar(String entorno, String puerto) {
     withEnv(["APP_ENV=${entorno}", "FRONTEND_PORT=${puerto}"]) {
@@ -11,7 +14,7 @@ def desplegar(String entorno, String puerto) {
 }
 
 pipeline {
-    agent any
+    agent none
 
     options {
         timestamps()
@@ -21,36 +24,66 @@ pipeline {
 
     stages {
         stage('Calidad (tipos y formato)') {
+            agent any
             steps {
                 sh 'docker build --target check ./frontend'
             }
         }
 
         stage('Build') {
+            agent any
             steps {
                 sh 'docker build -t train-view-frontend:${BUILD_NUMBER} ./frontend'
             }
         }
 
         stage('Desarrollo') {
-            when { branch 'dev' }
+            agent any
+            when {
+                beforeAgent true
+                branch 'dev'
+            }
             steps {
                 script { desplegar('dev', '8081') }
             }
         }
 
-        stage('QA') {
+        stage('Aprobar QA') {
+            agent none
             when { branch 'qa' }
+            options { timeout(time: 1, unit: 'HOURS') }
             steps {
                 input message: '¿Desplegar a QA?', ok: 'Desplegar'
+            }
+        }
+
+        stage('QA') {
+            agent any
+            when {
+                beforeAgent true
+                branch 'qa'
+            }
+            steps {
                 script { desplegar('qa', '8082') }
             }
         }
 
-        stage('Producción') {
+        stage('Aprobar Producción') {
+            agent none
             when { branch 'prod' }
+            options { timeout(time: 1, unit: 'HOURS') }
             steps {
                 input message: '¿Desplegar a PRODUCCIÓN?', ok: 'Desplegar'
+            }
+        }
+
+        stage('Producción') {
+            agent any
+            when {
+                beforeAgent true
+                branch 'prod'
+            }
+            steps {
                 script { desplegar('prod', '8083') }
             }
         }
