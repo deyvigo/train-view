@@ -30,6 +30,13 @@ pipeline {
             }
         }
 
+        stage('Tests') {
+            agent any
+            steps {
+                sh 'docker build --target test ./frontend'
+            }
+        }
+
         stage('Build') {
             agent any
             steps {

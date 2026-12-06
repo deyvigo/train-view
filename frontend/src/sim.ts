@@ -102,10 +102,10 @@ export function trenes(ahora: number): Tren[] {
         r = h % 100
       const ret =
         r < 55
-          ? (h >> 8) % 5
+          ? (h >>> 8) % 5
           : r < 85
-            ? 5 + ((h >> 8) % 10)
-            : 15 + ((h >> 8) % 26)
+            ? 5 + ((h >>> 8) % 10)
+            : 15 + ((h >>> 8) % 26)
       const tau = ahora - (k * INTERVALO + off) - ret * 60
       if (tau < 0 || tau > DURACION) continue
       const { d, sig } = avance(tau)

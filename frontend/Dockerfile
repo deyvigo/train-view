@@ -9,6 +9,11 @@ FROM deps AS check
 COPY . .
 RUN npm run typecheck && npm run format:check
 
+# Pruebas unitarias. Falla el build si alguna no pasa.
+FROM deps AS test
+COPY . .
+RUN npm test
+
 # Construye la aplicación
 FROM deps AS build
 COPY . .
