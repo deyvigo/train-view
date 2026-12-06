@@ -124,13 +124,7 @@ export default function Mapa({ v, trenes, sel, onSel, capas }: Props) {
                 r = px(term ? 5.5 : 3.8)
               return (
                 <g key={e.n}>
-                  <rect
-                    x={e.x - r}
-                    y={e.y - r}
-                    width={2 * r}
-                    height={2 * r}
-                    className="estacion"
-                  />
+                  <circle cx={e.x} cy={e.y} r={r} className="estacion" />
                   {(term || i % paso === 0) && (
                     <text
                       x={e.x + px(10)}

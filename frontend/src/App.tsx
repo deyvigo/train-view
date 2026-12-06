@@ -76,10 +76,6 @@ export default function App() {
         tren={vis.find((t) => t.id === sel)}
         onCerrar={() => setSel(null)}
       />
-      <p className="aviso">
-        Datos simulados por horario: no hay API pública de posiciones del Metro
-        de Lima. Trazado y límites de OpenStreetMap.
-      </p>
     </main>
   )
 }
