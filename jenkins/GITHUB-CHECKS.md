@@ -40,7 +40,8 @@ los tests.
 4. **Where can this GitHub App be installed?** → _Only on this account_.
 5. **Create GitHub App**.
 6. En la página de la app anota el **App ID**.
-7. Baja a **Private keys → Generate a private key**. Se descarga un `.pem`.
+7. Menú lateral **Credentials → Key pairs → New key**. Guarda el `.pem` de la
+   clave privada (los _Client secrets_ no se usan).
 8. Menú lateral **Install App → Install** y elige solo el repo `train-view`.
 
 ## 2. Convertir la clave privada
@@ -99,7 +100,8 @@ Si ya existe un job con fuente _Git_, créalo de nuevo o edita su fuente. El
      `https://github.com/<usuario>/train-view`
    - Pulsa **Validate** y comprueba que diga _Credentials ok_.
 3. En **Behaviours** deja estos:
-   - **Discover branches** → _Exclude branches that are also filed as PRs_
+   - **Discover branches** → _All branches_ (si se excluyen las ramas con PR,
+     `dev` y `qa` dejan de desplegarse mientras su PR de promoción está abierto)
    - **Discover pull requests from origin** → _Merging the pull request with
      the current target branch revision_
 4. En **Build Configuration**: _by Jenkinsfile_, ruta `Jenkinsfile`.
@@ -168,5 +170,5 @@ crear nada en GitHub ni en Jenkins: solo cambios en el repo.
 | El build corre pero no aparece el check   | Faltan los permisos _Checks_ o _Commit statuses_ en la App, o el plugin GitHub Checks. |
 | Cambiaste los permisos y no surten efecto | Hay que aceptar los nuevos permisos en la instalación de la App.  |
 | No aparecen los PR                        | Falta el comportamiento _Discover pull requests from origin_.     |
-| Dos builds por push (rama y PR)           | Falta _Exclude branches that are also filed as PRs_.              |
+| Dos builds por push (rama y PR)           | Es lo esperado cuando la rama tiene un PR abierto.                |
 | No detecta pushes nuevos                  | Revisa _Scan Repository Triggers_ y el log del escaneo.          |
