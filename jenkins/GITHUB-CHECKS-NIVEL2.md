@@ -30,8 +30,8 @@ credencial `github-app`.
 
 ## 1. Cambios en el repositorio
 
-Estos cambios **todavía no están aplicados**: describen lo que hay que hacer en
-`frontend/Dockerfile`, `frontend/package.json` y el `Jenkinsfile`.
+Estos cambios **ya están aplicados** en `frontend/Dockerfile`,
+`frontend/package.json` y el `Jenkinsfile`.
 
 ### Por qué hace falta cambiar el Dockerfile
 

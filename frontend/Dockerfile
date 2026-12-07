@@ -14,6 +14,17 @@ FROM deps AS test
 COPY . .
 RUN npm test
 
+# Ejecuta los tests y guarda el reporte JUnit y el código de salida.
+# No falla el build: así el reporte siempre se puede extraer.
+FROM deps AS test-run
+COPY . .
+RUN mkdir /out \
+    && (npm run test:ci; echo $? > /out/exit-code); true
+
+# Solo contiene el reporte, para extraerlo con "docker build --output".
+FROM scratch AS test-report
+COPY --from=test-run /out /
+
 # Construye la aplicación
 FROM deps AS build
 COPY . .

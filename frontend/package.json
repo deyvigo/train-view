@@ -11,7 +11,8 @@
     "typecheck": "tsc",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:ci": "vitest run --reporter=default --reporter=junit --outputFile.junit=/out/test-results.xml"
   },
   "dependencies": {
     "react": "^19.3.1",

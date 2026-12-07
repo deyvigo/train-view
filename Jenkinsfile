@@ -26,21 +26,33 @@ pipeline {
         stage('Quality (types and format)') {
             agent any
             steps {
-                sh 'docker build --target check ./frontend'
+                withChecks('Quality') {
+                    sh 'docker build --target check ./frontend'
+                }
             }
         }
 
         stage('Tests') {
             agent any
             steps {
-                sh 'docker build --target test ./frontend'
+                sh '''
+                    rm -rf reports
+                    docker build --target test-report --output type=local,dest=reports ./frontend
+                '''
+                withChecks('Tests') {
+                    junit 'reports/test-results.xml'
+                }
+                // Falla la etapa si Vitest terminó con error.
+                sh 'test "$(cat reports/exit-code)" = 0'
             }
         }
 
         stage('Build') {
             agent any
             steps {
-                sh 'docker build -t train-view-frontend:${BUILD_NUMBER} ./frontend'
+                withChecks('Build') {
+                    sh 'docker build -t train-view-frontend:${BUILD_NUMBER} ./frontend'
+                }
             }
         }
 
