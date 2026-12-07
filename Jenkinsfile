@@ -23,28 +23,49 @@ pipeline {
     }
 
     stages {
-        stage('Calidad (tipos y formato)') {
+        stage('Quality (types and format)') {
             agent any
             steps {
-                sh 'docker build --target check ./frontend'
+                withChecks('Quality') {
+                    sh 'docker build --target check ./frontend'
+                    publishChecks name: 'Quality', title: 'Passed'
+                }
             }
         }
 
         stage('Tests') {
             agent any
             steps {
-                sh 'docker build --target test ./frontend'
+                sh '''
+                    rm -rf reports
+                    docker build --target test-report --output type=local,dest=reports ./frontend
+                '''
+                withChecks('Tests') {
+                    junit 'reports/test-results.xml'
+                    script {
+                        def ok = readFile('reports/exit-code').trim() == '0'
+                        publishChecks name: 'Tests',
+                            title: ok ? 'Passed' : 'Failed',
+                            conclusion: ok ? 'SUCCESS' : 'FAILURE',
+                            text: readFile('reports/summary.md')
+                    }
+                }
+                // Falla la etapa si Vitest terminó con error.
+                sh 'test "$(cat reports/exit-code)" = 0'
             }
         }
 
         stage('Build') {
             agent any
             steps {
-                sh 'docker build -t train-view-frontend:${BUILD_NUMBER} ./frontend'
+                withChecks('Build') {
+                    sh 'docker build -t train-view-frontend:${BUILD_NUMBER} ./frontend'
+                    publishChecks name: 'Build', title: 'Passed'
+                }
             }
         }
 
-        stage('Desarrollo') {
+        stage('Development') {
             agent any
             when {
                 beforeAgent true
@@ -55,7 +76,7 @@ pipeline {
             }
         }
 
-        stage('Aprobar QA') {
+        stage('Approve QA') {
             agent none
             when { branch 'qa' }
             options { timeout(time: 1, unit: 'HOURS') }
@@ -75,7 +96,7 @@ pipeline {
             }
         }
 
-        stage('Aprobar Producción') {
+        stage('Approve Production') {
             agent none
             when { branch 'prod' }
             options { timeout(time: 1, unit: 'HOURS') }
@@ -84,7 +105,7 @@ pipeline {
             }
         }
 
-        stage('Producción') {
+        stage('Production') {
             agent any
             when {
                 beforeAgent true
