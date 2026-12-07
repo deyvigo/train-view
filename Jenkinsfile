@@ -42,6 +42,13 @@ pipeline {
                 '''
                 withChecks('Tests') {
                     junit 'reports/test-results.xml'
+                    script {
+                        def ok = readFile('reports/exit-code').trim() == '0'
+                        publishChecks name: 'Tests',
+                            title: ok ? 'Passed' : 'Failed',
+                            conclusion: ok ? 'SUCCESS' : 'FAILURE',
+                            text: readFile('reports/summary.md')
+                    }
                 }
                 // Falla la etapa si Vitest terminó con error.
                 sh 'test "$(cat reports/exit-code)" = 0'

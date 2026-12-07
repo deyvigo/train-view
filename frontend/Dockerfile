@@ -20,6 +20,7 @@ FROM deps AS test-run
 COPY . .
 RUN mkdir /out \
     && (npm run test:ci; echo $? > /out/exit-code); true
+RUN node scripts/test-summary.mjs /out/test-results.xml /out/summary.md
 
 # Solo contiene el reporte, para extraerlo con "docker build --output".
 FROM scratch AS test-report
