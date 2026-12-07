@@ -99,6 +99,7 @@ stage('Quality (types and format)') {
     steps {
         withChecks('Quality') {
             sh 'docker build --target check ./frontend'
+            publishChecks name: 'Quality', title: 'Passed'
         }
     }
 }
@@ -108,14 +109,16 @@ stage('Build') {
     steps {
         withChecks('Build') {
             sh 'docker build -t train-view-frontend:${BUILD_NUMBER} ./frontend'
+            publishChecks name: 'Build', title: 'Passed'
         }
     }
 }
 ```
 
-`withChecks('<nombre>')` crea un check con ese nombre y lo marca como en curso,
-correcto o fallido según cómo termine el bloque. `junit` dentro del bloque
-agrega el resumen y las annotations de los tests que fallan.
+`withChecks('<nombre>')` crea un check con ese nombre en curso y lo marca como
+fallido si el bloque falla, pero **no lo cierra si todo sale bien**. Eso lo hace
+`publishChecks`, o `junit` en la etapa de tests, que además agrega el resumen y
+las annotations de los tests que fallan.
 
 > `--output` requiere BuildKit. La imagen de Jenkins ya incluye
 > `docker-buildx-plugin` (ver `jenkins/Dockerfile`), así que funciona sin

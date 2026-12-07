@@ -28,6 +28,7 @@ pipeline {
             steps {
                 withChecks('Quality') {
                     sh 'docker build --target check ./frontend'
+                    publishChecks name: 'Quality', title: 'Passed'
                 }
             }
         }
@@ -52,6 +53,7 @@ pipeline {
             steps {
                 withChecks('Build') {
                     sh 'docker build -t train-view-frontend:${BUILD_NUMBER} ./frontend'
+                    publishChecks name: 'Build', title: 'Passed'
                 }
             }
         }
