@@ -16,9 +16,35 @@ const rows = [...xml.matchAll(/<testsuite\s([^>]*)>/g)].map(([, attrs]) => {
 })
 
 const table = [
-  "| Archivo | Pasaron | Fallaron | Omitidos | Duración |",
+  "| File | Passed | Failed | Skipped | Duration |",
   "| --- | ---: | ---: | ---: | ---: |",
   ...rows,
 ]
+
+const unescape = (text) =>
+  text
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&apos;", "'")
+    .replaceAll("&amp;", "&")
+
+// Nombre y traza de cada test fallido.
+const failures = [
+  ...xml.matchAll(/<testcase\s([^>]*)>([\s\S]*?)<\/testcase>/g),
+].flatMap(([, attrs, body]) => {
+  const trace = body.match(/<(failure|error)\b[^>]*>([\s\S]*?)<\/\1>/)?.[2]
+  if (trace === undefined) return []
+  const get = (key) =>
+    unescape(attrs.match(new RegExp(`\\b${key}="([^"]*)"`))?.[1] ?? "")
+  return [
+    `#### ❌ ${get("classname")} › ${get("name")}`,
+    "```",
+    unescape(trace).trim(),
+    "```",
+  ]
+})
+
+if (failures.length) table.push("", "### Failures", ...failures)
 
 writeFileSync(output, table.join("\n") + "\n")
