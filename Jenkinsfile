@@ -23,7 +23,7 @@ pipeline {
     }
 
     stages {
-        stage('Calidad (tipos y formato)') {
+        stage('Quality (types and format)') {
             agent any
             steps {
                 sh 'docker build --target check ./frontend'
@@ -44,7 +44,7 @@ pipeline {
             }
         }
 
-        stage('Desarrollo') {
+        stage('Development') {
             agent any
             when {
                 beforeAgent true
@@ -55,7 +55,7 @@ pipeline {
             }
         }
 
-        stage('Aprobar QA') {
+        stage('Approve QA') {
             agent none
             when { branch 'qa' }
             options { timeout(time: 1, unit: 'HOURS') }
@@ -75,7 +75,7 @@ pipeline {
             }
         }
 
-        stage('Aprobar Producción') {
+        stage('Approve Production') {
             agent none
             when { branch 'prod' }
             options { timeout(time: 1, unit: 'HOURS') }
@@ -84,7 +84,7 @@ pipeline {
             }
         }
 
-        stage('Producción') {
+        stage('Production') {
             agent any
             when {
                 beforeAgent true

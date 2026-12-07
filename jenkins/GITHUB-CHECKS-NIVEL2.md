@@ -94,10 +94,10 @@ stage('Tests') {
 Y envuelve las otras dos etapas para que también tengan su propio check:
 
 ```groovy
-stage('Calidad (tipos y formato)') {
+stage('Quality (types and format)') {
     agent any
     steps {
-        withChecks('Calidad') {
+        withChecks('Quality') {
             sh 'docker build --target check ./frontend'
         }
     }
@@ -124,7 +124,7 @@ agrega el resumen y las annotations de los tests que fallan.
 ## 2. Comprobar que funciona
 
 1. Haz push de una rama de trabajo y abre un PR hacia `dev`.
-2. En el PR, abre la pestaña **Checks**. Deben aparecer `Calidad`, `Tests` y
+2. En el PR, abre la pestaña **Checks**. Deben aparecer `Quality`, `Tests` y
    `Build`, además del check general de Jenkins.
 3. Prueba el caso de error: rompe un test a propósito, haz push y confirma que
    `Tests` queda en rojo con el test fallido como annotation. Después revierte.
@@ -132,7 +132,7 @@ agrega el resumen y las annotations de los tests que fallan.
 ## Exigir los checks antes de mergear (opcional)
 
 En el ruleset de `dev`, `qa` y `prod` (ver el paso 8 de la guía 1), agrega
-`Calidad`, `Tests` y `Build`. Los nombres deben coincidir con los de
+`Quality`, `Tests` y `Build`. Los nombres deben coincidir con los de
 `withChecks(...)`.
 
 ## Problemas comunes
